@@ -49,7 +49,7 @@ tasks.register('sableApi') {
     def classpath = configurations.compileClasspath
     doLast {
         classpath.files.findAll { it.name.startsWith('sable') }.each { println "on classpath: ${it.name}" }
-        def javap = "${System.getProperty('java.home')}/bin/javap"
+        def javap = System.getProperty('java.home') + '/bin/javap'
         def classes = [
                 'dev.ryanhcode.sable.api.SubLevelAssemblyHelper',
                 'dev.ryanhcode.sable.api.sublevel.SubLevelContainer',
