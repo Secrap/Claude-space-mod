@@ -1,0 +1,68 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.140'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-neoforge-${minecraft_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = neo_version
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.ryanhcode.dev/releases' } // Sable
+    maven { url = 'https://maven.blamejared.com' }         // Veil, a Sable dependency
+    mavenCentral()
+}
+
+dependencies {
+    implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") {
+        // Sable's optional Create compatibility, not needed to build or run this mod.
+        exclude group: 'com.simibubi.create'
+        exclude group: 'net.createmod.ponder'
+        exclude group: 'dev.engine-room.flywheel'
+        exclude group: 'com.tterrag.registrate'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Shows the real signatures behind SableShipBridge, read from the jar Gradle put on the classpath.
+tasks.register('sableApi') {
+    group = 'help'
+    description = 'Prints the Sable API used by SableShipBridge, from the resolved jar.'
+    def classpath = configurations.compileClasspath
+    doLast {
+        classpath.files.findAll { it.name.startsWith('sable') }.each { println "on classpath: ${it.name}" }
+        def javap = "${System.getProperty('java.home')}/bin/javap"
+        def classes = [
+                'dev.ryanhcode.sable.api.SubLevelAssemblyHelper',
+                'dev.ryanhcode.sable.api.sublevel.SubLevelContainer',
+                'dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle',
+                'dev.ryanhcode.sable.sublevel.ServerSubLevel',
+                'dev.ryanhcode.sable.neoforge.event.ForgeSablePrePhysicsTickEvent',
+                'dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData',
+                'dev.ryanhcode.sable.mixinhelpers.camera.new_camera_types.SableCameraTypes'
+        ]
+        def process = new ProcessBuilder([javap, '-cp', classpath.asPath] + classes).redirectErrorStream(true).start()
+        println process.inputStream.text
+        if (process.waitFor() != 0) {
+            throw new GradleException('javap could not read a Sable class')
+        }
+    }
+}

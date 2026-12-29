@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "claudespace:block/pilot_seat" },
+    "facing=east": { "model": "claudespace:block/pilot_seat", "y": 90 },
+    "facing=south": { "model": "claudespace:block/pilot_seat", "y": 180 },
+    "facing=west": { "model": "claudespace:block/pilot_seat", "y": 270 }
+  }
+}
