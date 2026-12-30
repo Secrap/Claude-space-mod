@@ -73,7 +73,7 @@ final class FlightHud {
         float speed = telemetry.speed();
         boolean fast = speed >= 10_000;
         String value = format(fast ? "%.1f" : "%.0f", fast ? speed / 1000 : speed);
-        bar(graphics, x, top, bottom, (float) Math.sqrt(Math.min(1, speed / 125)), speed > 65 ? ORANGE : CYAN);
+        bar(graphics, x, top, bottom, (float) Math.sqrt(Math.min(1, speed / 70)), speed > 32 ? ORANGE : CYAN);
         int middle = (top + bottom) / 2;
         textEndingAt(graphics, font, value, x - 6, middle - 18, CYAN);
         textEndingAt(graphics, font, fast ? "km/s" : "m/s", x - 6, middle - 8, DIM);

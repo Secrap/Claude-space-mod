@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 
 /** Reads the terrain under the ship. */
 final class TerrainProbe {
@@ -30,13 +31,14 @@ final class TerrainProbe {
         return Math.max(0, altitude);
     }
 
-    static Landing check(SableShipBridge.Ship ship, Direction facing) {
+    static Landing check(SableShipBridge.Ship ship, Direction facing, Vector3d drift) {
         ServerLevel level = ship.level();
         int lowest = Integer.MAX_VALUE;
         int highest = Integer.MIN_VALUE;
+        // Look where the ship will come to a stop, not only where it is now.
         for (Vec3 foot : feet(ship, facing)) {
-            int ground = ground(level, foot.x, foot.z);
-            if (!level.getFluidState(BlockPos.containing(foot.x, ground - 1, foot.z)).isEmpty()) {
+            int ground = ground(level, foot.x + drift.x, foot.z + drift.z);
+            if (!level.getFluidState(BlockPos.containing(foot.x + drift.x, ground - 1, foot.z + drift.z)).isEmpty()) {
                 return Landing.LIQUID;
             }
             lowest = Math.min(lowest, ground);
@@ -49,7 +51,7 @@ final class TerrainProbe {
         for (int x = -8; x <= 8; x += 2) {
             for (int z = -15; z <= 16; z++) {
                 Vec3 at = ship.toWorld(Vec3.atCenterOf(plotPosition(ship, facing, new BlockPos(x, 0, z))));
-                if (ground(level, at.x, at.z) - lowest > ShipBlueprint.LEG_LENGTH - 1) {
+                if (ground(level, at.x + drift.x, at.z + drift.z) - lowest > ShipBlueprint.LEG_LENGTH - 1) {
                     return Landing.TOO_HILLY;
                 }
             }

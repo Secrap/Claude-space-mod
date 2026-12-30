@@ -20,18 +20,22 @@ import org.joml.Vector3d;
 
 /** Flight behaviour of one ship. All Sable access goes through {@link SableShipBridge.Ship}. */
 final class ShipController {
-    private static final double MAX_FORWARD = 60;
-    private static final double BOOST_FORWARD = 125;
-    private static final double MAX_REVERSE = 15;
-    private static final double SLIDE = 10;
-    private static final double LIFT = 10;
-    private static final double BOOST_LIFT = 24;
-    private static final double ACCELERATION = 12;
-    private static final double BOOST_ACCELERATION = 30;
+    private static final double MAX_FORWARD = 30;
+    private static final double BOOST_FORWARD = 70;
+    private static final double MAX_REVERSE = 8;
+    private static final double SLIDE = 6;
+    private static final double LIFT = 6;
+    private static final double BOOST_LIFT = 14;
+    private static final double ACCELERATION = 6;
+    private static final double BOOST_ACCELERATION = 15;
+    /** Slowing down is quicker than speeding up, so the ship stops where the pilot expects. */
+    private static final double BRAKING = 15;
+    /** How fast sideways drift is removed, so that in a turn the ship follows its nose. */
+    private static final double GRIP = 25;
     private static final double ANGULAR_ACCELERATION = 3;
-    private static final double YAW_RATE = 0.8;
-    private static final double PITCH_RATE = 0.7;
-    private static final double ROLL_RATE = 1.0;
+    private static final double YAW_RATE = 0.45;
+    private static final double PITCH_RATE = 0.35;
+    private static final double ROLL_RATE = 0.5;
     private static final double CRUISE_STEP = 5;
 
     private static final double LANDING_CEILING = 350;
@@ -192,8 +196,13 @@ final class ShipController {
             }
         }
 
-        Vector3d push = velocity.sub(ship.linearVelocity(), new Vector3d());
-        limit(push, acceleration * seconds);
+        Vector3d current = ship.linearVelocity();
+        Vector3d push = velocity.sub(current, new Vector3d());
+        double along = push.dot(forward);
+        push.fma(-along, forward);
+        limit(push, GRIP * seconds);
+        double alongLimit = (velocity.lengthSquared() < current.lengthSquared() ? BRAKING : acceleration) * seconds;
+        push.fma(Mth.clamp(along, -alongLimit, alongLimit), forward);
         push.fma(-seconds, gravity);
         Vector3d twist = spin.sub(ship.angularVelocity(), new Vector3d());
         limit(twist, ANGULAR_ACCELERATION * seconds);
@@ -217,7 +226,7 @@ final class ShipController {
         if (!airborne || TerrainProbe.altitude(ship, this.facing) >= LANDING_CEILING) {
             return;
         }
-        switch (TerrainProbe.check(ship, this.facing)) {
+        switch (TerrainProbe.check(ship, this.facing, stoppingOffset(ship.linearVelocity()))) {
             case TOO_HILLY -> message(pilot, "claudespace.msg.too_hilly", "", YELLOW);
             case LIQUID -> message(pilot, "claudespace.msg.liquid", "", YELLOW);
             case OK -> {
@@ -385,9 +394,14 @@ final class ShipController {
 
     private void captureHold(SableShipBridge.Ship ship, Quaterniond orientation) {
         if (this.holdPoint == null) {
-            this.holdPoint = ship.position().fma(0.5, ship.linearVelocity());
+            this.holdPoint = ship.position().add(stoppingOffset(ship.linearVelocity()));
             this.holdOrientation = new Quaterniond(orientation);
         }
+    }
+
+    /** How far the ship travels while braking from this velocity. */
+    private static Vector3d stoppingOffset(Vector3d velocity) {
+        return new Vector3d(velocity).mul(velocity.length() / (2 * BRAKING));
     }
 
     private Vector3d localForward() {

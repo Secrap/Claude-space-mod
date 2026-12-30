@@ -25,7 +25,7 @@ the pilot seat.
 
 | Key | Action |
 | --- | --- |
-| Mouse | Steer (pitch and yaw) |
+| Mouse | Steer (pitch and yaw); the ship straightens out when the mouse stops |
 | W / S | Forward / reverse |
 | A / D | Roll |
 | Space / C | Thrust up / down (hold Space on the ground to lift off) |

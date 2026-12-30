@@ -43,8 +43,10 @@ final class PilotControls {
     static final KeyMapping CHASE = key("chase", GLFW.GLFW_KEY_V);
 
     /** Degrees of mouse travel for full stick deflection. */
-    private static final float STICK_TRAVEL = 30;
-    private static final float DEAD_ZONE = 0.04F;
+    private static final float STICK_TRAVEL = 45;
+    /** Share of the stick left after each tick, so the ship stops turning when the mouse stops. */
+    private static final float STICK_RETURN = 0.90F;
+    private static final float DEAD_ZONE = 0.02F;
 
     private static float aimX;
     private static float aimY;
@@ -118,6 +120,8 @@ final class PilotControls {
         float x = steering && Math.abs(aimX) > DEAD_ZONE ? aimX : 0;
         float y = steering && Math.abs(aimY) > DEAD_ZONE ? aimY : 0;
         PacketDistributor.sendToServer(new PilotInputPayload(keys, x, y));
+        aimX *= STICK_RETURN;
+        aimY *= STICK_RETURN;
     }
 
     /**
