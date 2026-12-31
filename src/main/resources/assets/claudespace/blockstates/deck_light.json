@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/deck_light"},"facing=east":{"model":"claudespace:block/deck_light","y":90},"facing=south":{"model":"claudespace:block/deck_light","y":180},"facing=west":{"model":"claudespace:block/deck_light","y":270}}}

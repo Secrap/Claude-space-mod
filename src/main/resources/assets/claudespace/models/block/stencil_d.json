@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"stencil_d":"claudespace:block/stencil_d","particle":"claudespace:block/stencil_d"},"elements":[{"from":[0,0,15.8],"to":[16,16,16],"faces":{"north":{"texture":"#stencil_d"}}}],"render_type":"minecraft:cutout"}

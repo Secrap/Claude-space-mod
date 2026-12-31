@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"crate":"claudespace:block/crate","particle":"claudespace:block/crate"},"elements":[{"from":[1,0,1],"to":[15,13,15],"faces":{"down":{"texture":"#crate"},"up":{"texture":"#crate"},"north":{"texture":"#crate"},"south":{"texture":"#crate"},"west":{"texture":"#crate"},"east":{"texture":"#crate"}}}]}

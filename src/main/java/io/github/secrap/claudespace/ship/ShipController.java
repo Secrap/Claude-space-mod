@@ -49,6 +49,10 @@ final class ShipController {
     private static final int YELLOW = 0xFFFFE45C;
 
     private final Direction facing;
+    private final ShipInterior interior;
+    /** False for a ship saved with an older hull, whose moving parts are then left alone. */
+    private boolean currentHull = true;
+    private boolean rampDown;
     private FlightMode mode = FlightMode.PARKED;
     private int gear = ShipBlueprint.LEG_LENGTH;
     private double cruise = Double.NaN;
@@ -66,6 +70,7 @@ final class ShipController {
 
     private ShipController(Direction facing) {
         this.facing = facing;
+        this.interior = new ShipInterior(facing);
     }
 
     static CompoundTag initialData(Direction facing) {
@@ -74,6 +79,7 @@ final class ShipController {
         tag.putInt("Facing", facing.get2DDataValue());
         tag.putString("Mode", FlightMode.PARKED.name());
         tag.putInt("Gear", ShipBlueprint.LEG_LENGTH);
+        tag.putInt("Layout", ShipBlueprint.VERSION);
         return tag;
     }
 
@@ -82,6 +88,8 @@ final class ShipController {
         ShipController controller = new ShipController(Direction.from2DDataValue(tag.getInt("Facing")));
         controller.mode = FlightMode.byName(tag.getString("Mode"));
         controller.gear = tag.getInt("Gear");
+        controller.currentHull = tag.getInt("Layout") == ShipBlueprint.VERSION;
+        controller.rampDown = tag.getBoolean("Ramp");
         controller.cruise = tag.contains("Cruise") ? tag.getDouble("Cruise") : Double.NaN;
         return controller;
     }
@@ -107,7 +115,7 @@ final class ShipController {
         }
 
         switch (this.mode) {
-            case PARKED -> tickParked(pilot);
+            case PARKED -> tickParked(ship, pilot);
             case FLYING -> {
                 if (this.input.held(PilotInputPayload.BACK)) {
                     this.cruise = Double.NaN;
@@ -122,7 +130,10 @@ final class ShipController {
             }
         }
 
-        animateGear(ship, zeroG);
+        if (this.currentHull) {
+            animateGear(ship, zeroG);
+            this.interior.tick(ship, this.rampDown);
+        }
         emitExhaust(ship);
         if (pilot != null) {
             sendTelemetry(ship, pilot, zeroG);
@@ -259,8 +270,44 @@ final class ShipController {
         }
     }
 
-    private void tickParked(@Nullable ServerPlayer pilot) {
+    /** The wall button or the hatch was right-clicked. */
+    void toggleRamp(SableShipBridge.Ship ship, ServerPlayer player) {
+        if (!this.currentHull) {
+            return;
+        }
+        if (!this.rampDown && this.mode != FlightMode.PARKED) {
+            ShipInterior.message(player, "claudespace.msg.ramp_flight");
+        } else if (!moveRamp(ship, !this.rampDown)) {
+            ShipInterior.message(player, "claudespace.msg.ramp_blocked");
+        } else {
+            ShipInterior.message(player, this.rampDown ? "claudespace.msg.ramp_down" : "claudespace.msg.ramp_up");
+        }
+    }
+
+    private boolean moveRamp(SableShipBridge.Ship ship, boolean down) {
+        if (this.interior.rampObstructed(ship, down)) {
+            return false;
+        }
+        if (down) {
+            this.interior.lowerRamp(ship);
+        } else {
+            this.interior.raiseRamp(ship);
+        }
+        this.rampDown = down;
+        save(ship);
+        return true;
+    }
+
+    private void tickParked(SableShipBridge.Ship ship, @Nullable ServerPlayer pilot) {
         if (pilot != null && this.input.held(PilotInputPayload.UP)) {
+            // The ramp comes up as the engines start; the ship will not leave someone hanging from it.
+            if (this.rampDown && this.currentHull) {
+                if (!moveRamp(ship, false)) {
+                    ShipInterior.message(pilot, "claudespace.msg.ramp_blocked");
+                    return;
+                }
+                ShipInterior.message(pilot, "claudespace.msg.ramp_up");
+            }
             this.spool = Math.min(1, this.spool + 1F / SPOOL_TICKS);
             if (this.spool >= 1) {
                 this.spool = 0;
@@ -329,7 +376,7 @@ final class ShipController {
         }
         Vector3d velocity = ship.linearVelocity();
         Vec3 down = ship.directionToWorld(new Vec3(0, -1, 0));
-        for (BlockPos thruster : ShipBlueprint.VTOL_THRUSTERS) {
+        for (BlockPos thruster : ShipBlueprint.vtolThrusters()) {
             spray(ship, thruster, new Vec3(0, -0.65, 0), down, velocity);
         }
         boolean driving = this.mode == FlightMode.FLYING
@@ -338,7 +385,7 @@ final class ShipController {
             Vector3d back = localForward().negate();
             Vec3 localBack = new Vec3(back.x, back.y, back.z);
             Vec3 worldBack = ship.directionToWorld(localBack);
-            for (BlockPos engine : ShipBlueprint.REAR_ENGINES) {
+            for (BlockPos engine : ShipBlueprint.rearEngines()) {
                 spray(ship, engine, localBack.scale(0.7), worldBack, velocity);
             }
         }
@@ -376,6 +423,7 @@ final class ShipController {
         CompoundTag tag = ship.data();
         tag.putString("Mode", this.mode.name());
         tag.putInt("Gear", this.gear);
+        tag.putBoolean("Ramp", this.rampDown);
         if (Double.isNaN(this.cruise)) {
             tag.remove("Cruise");
         } else {

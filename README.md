@@ -20,8 +20,8 @@ The jar lands in `build/libs/`. `./gradlew runClient` starts a development clien
 
 ## Fly it
 
-Run `/claudespace spawn` (needs cheats or operator), walk up the ramp under the hull, and right-click
-the pilot seat.
+Run `/claudespace spawn` (needs cheats or operator), right-click the hatch under the belly to lower the
+ramp, walk up it, and right-click the pilot chair on the Bridge.
 
 | Key | Action |
 | --- | --- |
@@ -39,7 +39,34 @@ the pilot seat.
 
 `/claudespace info` lists loaded ships and `/claudespace remove` deletes the nearest one.
 
+## Aboard
+
+| Deck | Rooms |
+| --- | --- |
+| D (lower) | Ramp bay, three EVA suit stalls, port and starboard airlocks, Cryo Bay with five pods, stairs |
+| C (upper) | Stairs, corridor, Quarters, Galley, Bridge |
+
+Doors open by themselves. The panel beside the Cryo Bay door raises and lowers the ramp, which only
+moves while the ship is parked and comes up by itself at lift-off. Right-click a cryo pod to lie down
+in it (Left Shift to get up). The EVA suits show their prompt but cannot be worn yet.
+
+Ships spawned by an earlier version still fly but have no working ramp or doors; remove them with
+`/claudespace remove` and spawn a new one.
+
 ## Layout
 
-All Sable calls are in `ship/SableShipBridge.java`. The hull and landing gear are described in
-`ship/ShipBlueprint.java`, and flight behaviour is in `ship/ShipController.java`.
+All Sable calls are in `ship/SableShipBridge.java`. Flight behaviour is in `ship/ShipController.java`,
+and the ramp, doors and boarding are in `ship/ShipInterior.java`.
+
+The ship itself is designed in `tools/design_ship.py` (rooms and where things go) and
+`tools/design_art.py` (placeholder textures and block models). After editing either, regenerate with
+
+```bash
+python3 tools/design_ship.py
+```
+
+It needs Pillow, and it fails if any part of the ship is detached or a room cannot be walked to. Commit
+what it writes under `src/main/resources/`.
+
+`CryoSleep.onShipTime` reports how fast ship time runs (faster while the whole crew is in cryo), for a
+later hyperspace countdown.

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/microwave"},"facing=east":{"model":"claudespace:block/microwave","y":90},"facing=south":{"model":"claudespace:block/microwave","y":180},"facing=west":{"model":"claudespace:block/microwave","y":270}}}

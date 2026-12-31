@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/locker"},"facing=east":{"model":"claudespace:block/locker","y":90},"facing=south":{"model":"claudespace:block/locker","y":180},"facing=west":{"model":"claudespace:block/locker","y":270}}}

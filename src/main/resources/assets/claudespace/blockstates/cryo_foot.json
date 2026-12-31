@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/cryo_foot"},"facing=east":{"model":"claudespace:block/cryo_foot","y":90},"facing=south":{"model":"claudespace:block/cryo_foot","y":180},"facing=west":{"model":"claudespace:block/cryo_foot","y":270}}}

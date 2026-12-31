@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/extinguisher"},"facing=east":{"model":"claudespace:block/extinguisher","y":90},"facing=south":{"model":"claudespace:block/extinguisher","y":180},"facing=west":{"model":"claudespace:block/extinguisher","y":270}}}

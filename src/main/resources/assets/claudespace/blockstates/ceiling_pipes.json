@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/ceiling_pipes"},"facing=east":{"model":"claudespace:block/ceiling_pipes","y":90},"facing=south":{"model":"claudespace:block/ceiling_pipes","y":180},"facing=west":{"model":"claudespace:block/ceiling_pipes","y":270}}}

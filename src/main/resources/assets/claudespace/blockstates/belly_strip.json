@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/belly_strip"},"facing=east":{"model":"claudespace:block/belly_strip","y":90},"facing=south":{"model":"claudespace:block/belly_strip","y":180},"facing=west":{"model":"claudespace:block/belly_strip","y":270}}}

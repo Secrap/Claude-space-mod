@@ -1,9 +1,9 @@
 package io.github.secrap.claudespace.client;
 
 import io.github.secrap.claudespace.ClaudeSpace;
+import io.github.secrap.claudespace.block.ShipHint;
 import io.github.secrap.claudespace.network.HudMessagePayload;
 import io.github.secrap.claudespace.network.TelemetryPayload;
-import io.github.secrap.claudespace.registry.ModContent;
 import io.github.secrap.claudespace.ship.FlightMode;
 import java.util.Locale;
 import java.util.Set;
@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -44,7 +45,7 @@ final class FlightHud {
     }
 
     static void hideVanillaLayers(RenderGuiLayerEvent.Pre event) {
-        if (PilotControls.isPiloting() && HIDDEN.contains(event.getName())) {
+        if ((PilotControls.isPiloting() || CryoView.isSleeping()) && HIDDEN.contains(event.getName())) {
             event.setCanceled(true);
         }
     }
@@ -56,7 +57,8 @@ final class FlightHud {
         }
         TelemetryPayload telemetry = ClientShipState.telemetry();
         if (!PilotControls.isPiloting() || telemetry == null) {
-            seatHint(graphics, minecraft);
+            blockHint(graphics, minecraft);
+            message(graphics, minecraft.font, graphics.guiWidth(), graphics.guiHeight());
             return;
         }
         Font font = minecraft.font;
@@ -132,6 +134,10 @@ final class FlightHud {
                     minecraft.options.keyUp.getTranslatedKeyMessage()).withStyle(MONO);
             centred(graphics, font, label, width, height * 68 / 100, CYAN);
         }
+        message(graphics, font, width, height);
+    }
+
+    private static void message(GuiGraphics graphics, Font font, int width, int height) {
         HudMessagePayload message = ClientShipState.message();
         if (message != null) {
             Component label = Component.translatable(message.key(), message.argument()).withStyle(MONO);
@@ -157,13 +163,20 @@ final class FlightHud {
         panelLine(graphics, minecraft.font, extras, width, height - 22);
     }
 
-    private static void seatHint(GuiGraphics graphics, Minecraft minecraft) {
-        if (minecraft.screen == null && minecraft.player.getVehicle() == null
-                && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
-                && minecraft.level.getBlockState(hit.getBlockPos()).is(ModContent.PILOT_SEAT.get())) {
-            Component label = Component.translatable("claudespace.hud.sit",
-                    minecraft.options.keyUse.getTranslatedKeyMessage()).withStyle(MONO);
-            centred(graphics, minecraft.font, label, graphics.guiWidth(), graphics.guiHeight() / 2 + 14, 0xFFFFFFFF);
+    /** "Right Button: ..." for whatever usable part of a ship is under the crosshair. */
+    private static void blockHint(GuiGraphics graphics, Minecraft minecraft) {
+        if (minecraft.screen != null || minecraft.player.getVehicle() != null
+                || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+            return;
+        }
+        BlockState state = minecraft.level.getBlockState(hit.getBlockPos());
+        if (state.getBlock() instanceof ShipHint usable) {
+            String key = usable.hintKey(state);
+            if (key != null) {
+                Component label = Component.translatable(key,
+                        minecraft.options.keyUse.getTranslatedKeyMessage()).withStyle(MONO);
+                centred(graphics, minecraft.font, label, graphics.guiWidth(), graphics.guiHeight() / 2 + 14, 0xFFFFFFFF);
+            }
         }
     }
 

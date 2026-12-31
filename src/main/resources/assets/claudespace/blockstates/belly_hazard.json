@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/belly_hazard"},"facing=east":{"model":"claudespace:block/belly_hazard","y":90},"facing=south":{"model":"claudespace:block/belly_hazard","y":180},"facing=west":{"model":"claudespace:block/belly_hazard","y":270}}}

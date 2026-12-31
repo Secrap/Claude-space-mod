@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/suit_legs"},"facing=east":{"model":"claudespace:block/suit_legs","y":90},"facing=south":{"model":"claudespace:block/suit_legs","y":180},"facing=west":{"model":"claudespace:block/suit_legs","y":270}}}

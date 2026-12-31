@@ -118,6 +118,11 @@ public final class SableShipBridge {
             return this.subLevel.logicalPose().transformPosition(plotPosition);
         }
 
+        /** Converts a position in the world to the matching one in the ship's plot. */
+        public Vec3 toPlot(Vec3 worldPosition) {
+            return this.subLevel.logicalPose().transformPositionInverse(worldPosition);
+        }
+
         public Vec3 directionToWorld(Vec3 local) {
             return this.subLevel.logicalPose().transformNormal(local);
         }

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/holo_table_edge"},"facing=east":{"model":"claudespace:block/holo_table_edge","y":90},"facing=south":{"model":"claudespace:block/holo_table_edge","y":180},"facing=west":{"model":"claudespace:block/holo_table_edge","y":270}}}

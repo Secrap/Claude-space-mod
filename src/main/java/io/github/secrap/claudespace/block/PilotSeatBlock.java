@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** FACING is the direction the seated pilot looks. */
-public class PilotSeatBlock extends HorizontalDirectionalBlock {
+public class PilotSeatBlock extends HorizontalDirectionalBlock implements ShipHint {
     public static final MapCodec<PilotSeatBlock> CODEC = simpleCodec(PilotSeatBlock::new);
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 8, 14);
 
@@ -57,5 +57,10 @@ public class PilotSeatBlock extends HorizontalDirectionalBlock {
             PilotSeatEntity.sit(serverLevel, pos, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public String hintKey(BlockState state) {
+        return "claudespace.hud.sit";
     }
 }

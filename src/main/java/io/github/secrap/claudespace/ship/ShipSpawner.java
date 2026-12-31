@@ -15,7 +15,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Builds the hull in clear space ahead of the player and hands it to Sable. */
 public final class ShipSpawner {
-    private static final int DISTANCE_AHEAD = 22;
+    /** The tail ends up this far in front of the player, less the ship's own 18 blocks. */
+    private static final int DISTANCE_AHEAD = 28;
 
     private ShipSpawner() {
     }
@@ -26,11 +27,8 @@ public final class ShipSpawner {
     public static Result spawn(ServerLevel level, BlockPos near, Direction facing) {
         Rotation rotation = ShipBlueprint.rotation(facing);
         Map<BlockPos, BlockState> design = new LinkedHashMap<>(ShipBlueprint.hull());
-        // Air cells of the gear (the open hatch) must cut through the deck the hull laid there.
         ShipBlueprint.gear(ShipBlueprint.LEG_LENGTH).forEach((offset, state) -> {
-            if (state.isAir()) {
-                design.remove(offset);
-            } else {
+            if (!state.isAir()) {
                 design.put(offset, state);
             }
         });
@@ -42,7 +40,7 @@ public final class ShipSpawner {
             ground = Math.max(ground, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()));
         }
         BlockPos anchor = new BlockPos(centre.getX(), ground + ShipBlueprint.LEG_LENGTH, centre.getZ());
-        if (anchor.getY() + 8 >= level.getMaxBuildHeight()) {
+        if (anchor.getY() + 12 >= level.getMaxBuildHeight()) {
             return new Result(false, Component.literal("Too close to the build limit here."));
         }
 
@@ -64,6 +62,6 @@ public final class ShipSpawner {
         SableShipBridge.assemble(level, anchor, positions, min, max, ShipBlueprint.HULL_NAME,
                 ShipController.initialData(facing));
 
-        return new Result(true, Component.literal(ShipBlueprint.HULL_NAME + " ready. Board by the ramp underneath."));
+        return new Result(true, Component.literal(ShipBlueprint.HULL_NAME + " ready. Right-click the hatch under the belly to lower the ramp."));
     }
 }

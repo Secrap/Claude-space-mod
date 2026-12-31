@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/keypad"},"facing=east":{"model":"claudespace:block/keypad","y":90},"facing=south":{"model":"claudespace:block/keypad","y":180},"facing=west":{"model":"claudespace:block/keypad","y":270}}}

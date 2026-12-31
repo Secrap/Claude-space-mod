@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +46,11 @@ public final class ShipManager {
                 controller(ship).cruiseStep(ship, player, Integer.signum(payload.value()));
             }
         });
+    }
+
+    public static void toggleRamp(ServerPlayer player, BlockPos plotPos) {
+        SableShipBridge.shipContaining(player.serverLevel(), plotPos)
+                .ifPresent(ship -> controller(ship).toggleRamp(ship, player));
     }
 
     /** One line per ship, for the debug command. */

@@ -48,8 +48,8 @@ final class TerrainProbe {
             return Landing.TOO_HILLY;
         }
         // Nothing under the belly may stand taller than the legs can clear.
-        for (int x = -8; x <= 8; x += 2) {
-            for (int z = -15; z <= 16; z++) {
+        for (int x = -9; x <= 9; x += 3) {
+            for (int z = -22; z <= 18; z += 2) {
                 Vec3 at = ship.toWorld(Vec3.atCenterOf(plotPosition(ship, facing, new BlockPos(x, 0, z))));
                 if (ground(level, at.x + drift.x, at.z + drift.z) - lowest > ShipBlueprint.LEG_LENGTH - 1) {
                     return Landing.TOO_HILLY;
@@ -64,8 +64,8 @@ final class TerrainProbe {
     }
 
     private static List<Vec3> feet(SableShipBridge.Ship ship, Direction facing) {
-        List<Vec3> feet = new ArrayList<>(ShipBlueprint.LEG_MOUNTS.size());
-        for (BlockPos mount : ShipBlueprint.LEG_MOUNTS) {
+        List<Vec3> feet = new ArrayList<>(ShipBlueprint.legMounts().size());
+        for (BlockPos mount : ShipBlueprint.legMounts()) {
             BlockPos pad = plotPosition(ship, facing, mount.below(ShipBlueprint.LEG_LENGTH));
             feet.add(ship.toWorld(Vec3.atBottomCenterOf(pad)));
         }

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/stencil_c"},"facing=east":{"model":"claudespace:block/stencil_c","y":90},"facing=south":{"model":"claudespace:block/stencil_c","y":180},"facing=west":{"model":"claudespace:block/stencil_c","y":270}}}

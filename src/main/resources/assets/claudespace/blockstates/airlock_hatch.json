@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"claudespace:block/airlock_hatch"},"facing=east":{"model":"claudespace:block/airlock_hatch","y":90},"facing=south":{"model":"claudespace:block/airlock_hatch","y":180},"facing=west":{"model":"claudespace:block/airlock_hatch","y":270}}}
